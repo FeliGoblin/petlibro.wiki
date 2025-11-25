@@ -2,12 +2,12 @@
 
 Petlibro uses the following measurement units for measuring pet feed, pet weight, and fountain water. Each has it's own integer ID used in the API. Our `Unit` class (`from .const import Unit`) should be utilised when working with Petlibro measurement units. 
 
-Cups – `ID: 1` 
-Ounces – `ID: 2` 
-Grams – `ID: 3` 
-Milliliters – `ID: 4` 
-Kilograms – `ID: 5` 
-Pounds – `ID: 6` 
+- **Cups:** `ID: 1` 
+- **Ounces:** `ID: 2` 
+- **Grams:** `ID: 3` 
+- **Milliliters:** `ID: 4` 
+- **Kilograms:** `ID: 5` 
+- **Pounds:** `ID: 6` 
 
 These are used across three contexts: 
 - **Feeder/feeding units** – food quantity (cups / oz / g / mL)
@@ -22,7 +22,7 @@ Home Assistant uses `UnitOfMass` (grams, ounces, pounds, etc) for *mass* units, 
 This is just a quirk in Home Assistant’s naming: the "weight" device class was named for the more colloquial use of the word representing _mass_, not force, and may be used interchangeably within this documentation. 
 
 
-## Feeder/Feeding Units
+## Feeder / Feeding Units
 
 Petlibro stores feed amounts as **portions**, referenced in the API as `grain` or `grainNum`. 
 
@@ -92,7 +92,7 @@ Feed units are referenced in the API as `feedUnitType`.
 | **Unit Object**       | `Unit.MILLILITERS`  | 
 
 
-## Fountain/Drinking Units
+## Fountain / Drinking Units
 
 Petlibro stores water amounts as **milliliters**, referenced in the API as `lowWater`, `todayTotalMl`, etc. 
 
@@ -221,7 +221,7 @@ Unit.convert_feed(value, from_unit, to_unit, rounded=False)
 
 Native Enum `.value` property returning the raw internal value of the `Unit` member. 
 
-This is **not** guaranteed to be the same as the Petlibro API integer, because we have to de-alias some members internally. 
+$${\color{red}\text{This is } \textbf{not} \text{ guaranteed to be the same as the Petlibro API integer, because we have to de-alias some members internally.}}$$
 
 #### Returns
 - **`int`** 
@@ -240,7 +240,7 @@ This is **not** guaranteed to be the same as the Petlibro API integer, because w
 - Ounces (feed) and fluid ounces (water) both use API ID `2`.
 - Milliliters (feed) and milliliters (water) both use API ID `4`.
 - To avoid enum aliasing, `Unit.WATER_*` members use distinct _internal_ values.
-- **Do not** rely on `.value` for API IDs; use `Unit.<member>` instead. 
+- $${\color{red}\textbf{Do not} \text{ rely on}}$$ `.value` $${\color{red}\text{for API IDs; use }}$$ `Unit.<member>` $${\color{red}\text{instead.}}$$
 
 
 ## `Unit.<member>.lower` (property)
@@ -352,10 +352,13 @@ Converts between Petlibro **feeder/feeding** units.
 #### Parameters
 - **`value`** (_float_, required) 
     Number to be converted.
+
 - **`from_unit`** (_Unit.\<member>_ or _None_, required) 
     Source feeder/feeding measurement unit as a `Unit` member, or `None` for portions.
+
 - **`to_unit`** (_Unit.\<member>_ or _None_, required) 
     Target feeder/feeding measurement unit as a `Unit` member, or `None` for portions.
+
 - **`rounded`** (_bool_, optional, default `False`) 
     If `True`, applies `Unit.round()` to the result. 
     Conversions **to portions** always round to a whole number. 
@@ -447,32 +450,44 @@ Note that changing units later does **not** retro-convert historical values, thi
 #### (Weight) entity attributes
 - **`native_value`** (_float_ or _int_) 
     Convert the raw API value to `Unit.GRAMS` 
+
 - **`native_unit_of_measurement`** (_UnitOfMass.\<member>_) 
     `UnitOfMass.GRAMS` 
+
 - **`suggested_unit_of_measurement`** (_UnitOfMass.\<member>_) 
     The user's chosen feed unit symbol if their feed unit is a unit of mass 
+
 - **`device_class`** (_SensorDeviceClass.\<member>_) 
 	`SensorDeviceClass.WEIGHT` 
+
 - **`state_class`** (_SensorStateClass.\<member>_) 
 	Set appropriately for the given sensor 
+
 - **`extra_state_attributes`** (_dict_) 
 	Expose conversions for grams and ounces 
+
 - **`petlibro_unit`** (_APIKey.\<member>_) 
 	`APIKey.FEED_UNIT` 
 
 #### (Volume) entity attributes
 - **`native_value`** (_float_ or _int_) 
     Convert the raw API value to `Unit.MILLILITERS` 
+
 - **`native_unit_of_measurement`** (_UnitOfMass.\<member>_) 
     `UnitOfVolume.MILLILITERS` 
+
 - **`suggested_unit_of_measurement`** (_UnitOfMass.\<member>_) 
     The user's chosen feed unit symbol if their feed unit is **milliliters** 
+
 - **`device_class`** (_SensorDeviceClass.\<member>_) 
 	`SensorDeviceClass.VOLUME` 
+
 - **`state_class`** (_SensorStateClass.\<member>_) 
 	Set appropriately for the given sensor 
+
 - **`extra_state_attributes`** (_dict_) 
 	Expose conversions for cups and milliliters 
+
 - **`petlibro_unit`** (_APIKey.\<member>_) 
 	`APIKey.FEED_UNIT` 
 
@@ -539,16 +554,22 @@ Each sensor has a fixed native unit to ensure continuous statistics tracking.
 - **`native_value`** (_float_ | _int_) 
     The raw API value is likely already **milliliters** or **grams** 
     if not, convert to `UnitOfVolume.MILLILITERS` or `UnitOfMass.GRAMS` 
+
 - **`native_unit_of_measurement`** (_UnitOfVolume.\<member>_) 
     `UnitOfVolume.MILLILITERS` 
+
 - **`suggested_unit_of_measurement`** (_UnitOfVolume.\<member>_ | _Unit.\<member>.symbol_) 
     The user's chosen water unit symbol 
+
 - **`device_class`** (_SensorDeviceClass.\<member>_) 
 	`SensorDeviceClass.VOLUME` 
+
 - **`state_class`** (_SensorStateClass.\<member>_) 
 	Set appropriately for the given sensor 
+
 - **`extra_state_attributes`** (_dict_) 
 	Expose conversions for **milliliters** and **fluid ounces** 
+
 - **`petlibro_unit`** (_APIKey.\<member>_) 
 	`APIKey.WATER_UNIT` 
 
@@ -609,16 +630,22 @@ Each sensor has a fixed native unit to ensure continuous statistics tracking.
 - **`native_value`** (_float_ | _int_) 
     The raw API value is likely already **kilograms** 
     if not, convert to `UnitOfMass.KILOGRAMS` using `MassConverter` 
+
 - **`native_unit_of_measurement`** (_UnitOfMass.\<member>_) 
     `UnitOfMass.KILOGRAMS` 
+
 - **`suggested_unit_of_measurement`** (_UnitOfMass.\<member>_ | _Unit.\<member>.symbol_) 
     The user's chosen weight unit symbol 
+
 - **`device_class`** (_SensorDeviceClass.\<member>_) 
 	`SensorDeviceClass.WEIGHT` 
+
 - **`state_class`** (_SensorStateClass.\<member>_) 
 	Set appropriately for the given sensor 
+
 - **`extra_state_attributes`** (_dict_) 
 	Expose conversions for **pounds** and **kilograms** 
+
 - **`petlibro_unit`** (_APIKey.\<member>_) 
 	`APIKey.WEIGHT_UNIT` 
 
@@ -694,24 +721,32 @@ For this reason, the number entity is disabled when "**cups**" are selected as t
 - **`native_value`** (_float_ | _int_) 
     Convert the API value to the user's feed unit 
     Or use the raw API value if **Portions** are enabled 
+
 - **`native_unit_of_measurement`** (_Unit.\<member>.symbol_) 
 	The user's feed unit symbol 
     Or `"portions"` if **Portions** are enabled 
+
 - **`native_min_value`** (_float_ | _int_) 
 	The user's feed unit conversion factor 
 	Or `1` if **Portions** are enabled 
+
 - **`native_max_value`** (_float_ | _int_) 
 	The device's maximum feed portions converted to the user's feed unit 
 	Or the device's maximum feed portions if **Portions** are enabled 
+
 - **`native_step`** (_float_ | _int_) 
 	The user's feed unit conversion factor 
 	Or `1` if **Portions** are enabled 
+
 - **`available`** (_bool_) 
 	`False` if **Portions** are enabled, else `True` 
+
 - **`entity_registry_visible_default`** (_bool_) 
 	`False` if **Portions** are enabled, else `True` 
+
 - **`entity_registry_enabled_default`** (_bool_) 
 	`False` if **Portions** are enabled, else `True` 
+
 - **`petlibro_unit`** (_APIKey.\<member>_) 
 	`APIKey.FEED_UNIT` 
 
@@ -823,19 +858,25 @@ DEVICE_NUMBER_MAP = {
 #### Entity attributes
 - **`options`** (_list_) 
     List of available portion sizes in **cups**, ascending 
+
 - **`current_option`** (_str_) 
 	Get the current option by mapping the API value to the **`options`** index -1 
+
 - **`unit_of_measurement`** (_float_ | _int_) 
 	`Unit.CUPS.symbol` 
+
 - **`available`** (_bool_) 
 	`True` if the user's feed unit is **cups** and **Portions** are disabled 
 	else `False` 
+
 - **`entity_registry_visible_default`** (_bool_) 
 	`True` if the user's feed unit is **cups** and **Portions** are disabled 
 	else `False` 
+
 - **`entity_registry_enabled_default`** (_bool_) 
 	`True` if the user's feed unit is **cups** and **Portions** are disabled 
 	else `False` 
+
 - **`petlibro_unit`** (_APIKey.\<member>_) 
 	`APIKey.FEED_UNIT` 
 
