@@ -740,6 +740,8 @@ These portion sizes are difficult to represent in a number slider with human-rea
 For this reason, the number entity is disabled when "**cups**" are selected as the unit for pet food, and a select entity is used instead. *Unless* "Set Manual Feed amount by Portions" is enabled, then the number entity is used regardless.  
   
 Feed values should be multiplied by the device's feed conversion factor: `self.device.feed_conv_factor`  
+  
+When "**Set Manual Feed amount by Portions**" is enabled, the entity uses **Portions** instead of unit values.  
 <br/>
   
 **Entity attributes**  
