@@ -455,9 +455,9 @@ Entities must declare the correct **`petlibro_unit`**.
 When displaying feed values, the following transformation flow should be followed:  
   
 API (portions)  
-    ↓ multiply by `<device>.feed_conv_factor`  
+&emsp;↓ multiply by `<device>.feed_conv_factor`  
 Base feed quantity  
-    ↓ convert with `Unit.convert_feed()`  
+&emsp;↓ convert with `Unit.convert_feed()`  
 User-facing value (cups / g / oz / mL)  
   
 **Example:**  
@@ -824,9 +824,9 @@ class PetLibroNumberEntity(PetLibroEntity, NumberEntity):
 				return (  
 					Unit.convert_feed(  
 						self.device.manual_feed_quantity * self.device.feed_conv_factor,  
-						None,  
-						self.member.feedUnitType,  
-						True  
+						from_unit=None,  
+						to_unit=self.member.feedUnitType,  
+						rounded=True  
 					)  
 					if not self.portions_enabled  
 					else self.device.manual_feed_quantity  
@@ -947,7 +947,7 @@ Fractions for cup-based select entities are generated dynamically based on:
 - device.max_feed_portions  
   
 This produces labels such as:  
-¹/₁₂, ¹/₂₄, 2 ³/₁₂, etc.  
+¹/₁₂ , ¹/₂₄ , 2 ³/₁₂ , etc.  
 <br/>
   
 **Entity attributes**  
