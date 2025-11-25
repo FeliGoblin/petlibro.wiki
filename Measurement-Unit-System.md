@@ -509,6 +509,7 @@ All sensors must expose fixed:
 - `native_unit_of_measurement`  
 - `device_class`  
 - `state_class`  
+  
 to preserve continuity in Home Assistant statistics.  
   
 User-selected units should only affect display via `suggested_unit_of_measurement`.  
@@ -602,7 +603,6 @@ Note that changing units later does **not** retro-convert historical values, thi
   
   
 ### Weight Sensors  
-<br/>
   
 **Entity attributes**  
 - **`native_value`** (_float_ | _int_)  
