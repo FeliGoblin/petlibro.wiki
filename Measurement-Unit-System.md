@@ -14,6 +14,7 @@ These are used across three contexts:
 - **Fountain/drinking units** – water volume (mL / fluid ounces)  
 - **Weight units** – pet weight (kg / lb)    
     
+
   
 ## Mass/Weight Terminology  
   
@@ -22,6 +23,7 @@ Home Assistant uses `UnitOfMass` (grams, ounces, pounds, etc) for *mass* units, 
 This is just a quirk in Home Assistant’s naming: the "weight" device class was named for the more colloquial use of the word representing _mass_, not force, and may be used interchangeably within this documentation.  
   
   
+
 ## Feeder / Feeding Units  
   
 Petlibro stores feed amounts as **portions**, referenced in the API as `grain` or `grainNum`.  
@@ -61,6 +63,7 @@ Feed units are referenced in the API as `feedUnitType`.
 | **Label**             | `'cups (US legal cup)'` |  
 | **Unit Object**       | `Unit.CUPS`             |  
   
+
 **Ounces**  
 | Attribute             | Value          |  
 | --------------------- | -------------- |  
@@ -71,6 +74,7 @@ Feed units are referenced in the API as `feedUnitType`.
 | **Label**             | `'oz (ounce)'` |  
 | **Unit Object**       | `Unit.OUNCES`  |  
   
+
 **Grams**  
 | Attribute             | Value        |  
 | --------------------- | ------------ |  
@@ -81,6 +85,7 @@ Feed units are referenced in the API as `feedUnitType`.
 | **Label**             | `'g (gram)'` |  
 | **Unit Object**       | `Unit.GRAMS` |  
   
+
 **Milliliters (feed volume)**  
 | Attribute             | Value               |  
 | --------------------- | ------------------- |  
@@ -92,6 +97,7 @@ Feed units are referenced in the API as `feedUnitType`.
 | **Unit Object**       | `Unit.MILLILITERS`  |  
   
   
+
 ## Fountain / Drinking Units  
   
 Petlibro stores water amounts as **milliliters**, referenced in the API as `lowWater`, `todayTotalMl`, etc.  
@@ -116,6 +122,7 @@ Water units are referenced in the API as `waterUnitType`.
 | **Label**             | `'fl. oz. (fluid ounce)'` |  
 | **Unit Object**       | `Unit.WATER_OUNCES`       |  
   
+
 **Milliliters (water volume)**  
 | Attribute             | Value                    |  
 | --------------------- | ------------------------ |  
@@ -127,6 +134,7 @@ Water units are referenced in the API as `waterUnitType`.
 | **Unit Object**       | `Unit.WATER_MILLILITERS` |  
   
   
+
 ## Weight Units  
   
 Petlibro stores weight amounts as **kilograms** for pets, or **grams** for fountains, and are referenced in the API as `weight`.  
@@ -151,6 +159,7 @@ Weight units are referenced in the API as `weightUnitType`.
 | **Label**             | `'kg (kilogram)'` |  
 | **Unit Object**       | `Unit.KILOGRAMS`  |  
   
+
 **Pounds**  
 | Attribute             | Value          |  
 | --------------------- | -------------- |  
@@ -163,6 +172,7 @@ Weight units are referenced in the API as `weightUnitType`.
   
   
   
+
 # The Unit Class  
   
 ```python  
@@ -183,6 +193,7 @@ Unit.WATER_OUNCES
 Unit.WATER_MILLILITERS  
 ```  
   
+
 **Properties**  
 ```python  
 # Using Unit.GRAMS as an example.  
@@ -192,12 +203,14 @@ Unit.GRAMS.symbol
 Unit.GRAMS.device_class  
 ```  
   
+
 **Methods**  
 ```python  
 Unit.round(value, unit)  
 Unit.convert_feed(value, from_unit, to_unit, rounded=False)  
 ```  
   
+
   
 ## `Unit.<member>`  
   
@@ -216,6 +229,7 @@ Unit.convert_feed(value, from_unit, to_unit, rounded=False)
 4  
 ```  
   
+
   
 ## `Unit.<member>.value` (property)  
   
@@ -242,6 +256,7 @@ $${\color{red}\text{This is } \textbf{not} \text{ guaranteed to be the same as t
 - To avoid enum aliasing, `Unit.WATER_*` members use distinct _internal_ values.  
 - $${\color{red}\textbf{Do not} \text{ rely on}}$$ `.value` $${\color{red}\text{for API IDs; use}}$$ `Unit.<member>` $${\color{red}\text{instead.}}$$  
   
+
   
 ## `Unit.<member>.lower` (property)  
   
@@ -261,6 +276,7 @@ Lowercase name of the `Unit` member.
 ```  
   
   
+
 ## `Unit.<member>.factor` (property)  
   
 Conversion factor of the `Unit` member.  
@@ -279,6 +295,7 @@ Conversion factor of the `Unit` member.
 ```  
   
   
+
 ## `Unit.<member>.symbol` (property)  
   
 Display symbol of the `Unit` member.  
@@ -296,6 +313,7 @@ Display symbol of the `Unit` member.
 'cups'  
 ```  
   
+
   
 ## `Unit.<member>.device_class` (property)  
 Device class for the `Unit` member.  
@@ -316,6 +334,7 @@ Device class for the `Unit` member.
 **Notes**  
 - Cups are not supported as native units in Home Assistant, therefore `Unit.CUPS.device_class` is an empty string.  
   
+
   
 ## `Unit.round(value, unit)`  
 Round a measurement value to the appropriate number of decimals for the given unit.  
@@ -337,13 +356,14 @@ Round a measurement value to the appropriate number of decimals for the given un
 >>> Unit.round(2.66666666667, Unit.CUPS)  
 2.667  
 ```  
-  
+
 **Notes**  
   
 - `Unit.CUPS` → 3 decimals.  
 - `Unit.OUNCES`, `Unit.POUNDS`, `Unit.KILOGRAMS`, `Unit.WATER_OUNCES` → 2 decimals.  
 - All others → whole number  
   
+
   
 ## `Unit.convert_feed(value, from_unit, to_unit, rounded=False)`  
   
@@ -386,6 +406,7 @@ from homeassistant.util.unit_conversion import VolumeConverter, MassConverter
 ```  
   
   
+
   
 # Entity Unit Handling  
   
@@ -403,6 +424,7 @@ When a user changes a Petlibro measurement unit in the config/options flow:
   
 Entities must declare the **correct `petlibro_unit`**.  
   
+
   
 ## The `petlibro_unit` field  
   
@@ -434,6 +456,7 @@ petlibro_unit="feedUnitType"  # equivalent, but less ideal
 ```  
   
   
+
 ## Sensor Entities  
   
 ### Feeder / Feeding Sensors  
@@ -530,7 +553,6 @@ class PetLibroSensorEntity(PetLibroEntity, SensorEntity):
 			for unit in (Unit.GRAMS, Unit.OUNCES)  
 		}  
   
-  
 DEVICE_SENSOR_MAP = {  
     GranarySmartFeeder: [  
 		PetLibroSensorEntityDescription[GranarySmartFeeder](  
@@ -546,6 +568,7 @@ DEVICE_SENSOR_MAP = {
 	]  
 ```  
   
+
 ### Fountain / Drinking Sensors  
   
 Each sensor has a fixed native unit to ensure continuous statistics tracking.  
@@ -606,7 +629,6 @@ class PetLibroSensorEntity(PetLibroEntity, SensorEntity):
 			for unit in VALID_UNIT_TYPES[APIKey.WATER_UNIT] if unit  
         }  
   
-  
 DEVICE_SENSOR_MAP = {  
     DockstreamSmartFountain: [  
 		PetLibroSensorEntityDescription[DockstreamSmartFountain](  
@@ -622,6 +644,7 @@ DEVICE_SENSOR_MAP = {
 	]  
 ```  
   
+
 ### Weight Sensors  
   
 Each sensor has a fixed native unit to ensure continuous statistics tracking.  
@@ -685,7 +708,6 @@ class PetLibroSensorEntity(PetLibroEntity, SensorEntity):
 			for unit in VALID_UNIT_TYPES[APIKey.WEIGHT_UNIT] if unit  
         }  
   
-  
 PET_SENSOR_MAP = {  
     ExamplePet1: [  
 		PetLibroSensorEntityDescription[ExamplePet1](  
@@ -703,6 +725,7 @@ PET_SENSOR_MAP = {
 *(Pets are not yet implemented, this is just an example and is likely to change)*  
   
   
+
 ## Number Entities  
   
 ### Manual Feeding Number  
@@ -851,6 +874,7 @@ DEVICE_NUMBER_MAP = {
 ```  
   
   
+
 ## Select Entities  
   
 ### Manual Feeding Select (cups)  
