@@ -446,7 +446,26 @@ When a user changes a Petlibro measurement unit in the config/options flow:
     - update `suggested_unit_of_measurement` and state/value conversions to match the user’s preference  
     - remain compatible with Home Assistant statistics  
   
-Entities must declare the **correct `petlibro_unit`**.  
+Entities must declare the correct **`petlibro_unit`**.  
+<br/>
+  
+  
+## Feed value transformation flow  
+  
+When displaying feed values, the following transformation flow should be followed:  
+  
+API (portions)  
+    ↓ multiply by `<device>.feed_conv_factor`  
+Base feed quantity  
+    ↓ convert with `Unit.convert_feed()`  
+User-facing value (cups / g / oz / mL)  
+  
+**Example:**  
+API = 4 portions  
+Device factor = 0.5  
+User unit = grams  
+  
+4 portions → 2 base portions → 20g  
 <br/>
   
   
@@ -484,6 +503,18 @@ petlibro_unit="feedUnitType"  # equivalent, but less ideal
   
 ## Sensor Entities  
   
+### Universal sensor rule  
+  
+All sensors must expose fixed:
+- `native_unit_of_measurement`  
+- `device_class`  
+- `state_class`  
+to preserve continuity in Home Assistant statistics.  
+  
+User-selected units should only affect display via `suggested_unit_of_measurement`.  
+<br/>
+  
+  
 ### Feeder / Feeding Sensors  
   
 The [statistics](https://www.home-assistant.io/integrations/statistics) integration records historical sensor states.  
@@ -492,21 +523,18 @@ Because Petlibro feeders can represent feed quantities using either volume units
 - `<name> (Weight)`  
 - `<name> (Volume)`  
   
-Each one has a fixed native unit to ensure continuous statistics tracking.  
 Note that changing units later does **not** retro-convert historical values, this is a limitation within Home Assistant.  
-  
-Feed values should be multiplied by the device's feed conversion factor: `self.device.feed_conv_factor`  
 <br/>
   
 **(Weight) entity attributes**  
 - **`native_value`** (_float_ or _int_)  
-	Multiply **Portions** by the device's **Conversion Factor** and convert to `Unit.GRAMS`  
+	Multiply raw **portions** by `device.feed_conv_factor` and convert to `Unit.GRAMS`  
   
 - **`native_unit_of_measurement`** (_UnitOfMass.\<member>_)  
     `UnitOfMass.GRAMS`  
   
 - **`suggested_unit_of_measurement`** (_UnitOfMass.\<member>_)  
-    The user's chosen feed unit symbol if their feed unit is a unit of mass  
+    `member.feedUnitType.symbol` if `member.feedUnitType` is a unit of mass  
   
 - **`device_class`** (_SensorDeviceClass.\<member>_)  
 	`SensorDeviceClass.WEIGHT`  
@@ -515,7 +543,7 @@ Feed values should be multiplied by the device's feed conversion factor: `self.d
 	Set appropriately for the given sensor  
   
 - **`extra_state_attributes`** (_dict_)  
-	Expose conversions for grams and ounces  
+	Expose conversions for **grams** and **ounces**  
   
 - **`petlibro_unit`** (_APIKey.\<member>_)  
 	`APIKey.FEED_UNIT`  
@@ -523,13 +551,14 @@ Feed values should be multiplied by the device's feed conversion factor: `self.d
   
 **(Volume) entity attributes**  
 - **`native_value`** (_float_ or _int_)  
-    Multiply **Portions** by the device's **Conversion Factor** and convert to `Unit.MILLILITERS`  
+    Multiply raw **portions** by `device.feed_conv_factor` and convert to `Unit.MILLILITERS`  
   
 - **`native_unit_of_measurement`** (_UnitOfMass.\<member>_)  
     `UnitOfVolume.MILLILITERS`  
   
 - **`suggested_unit_of_measurement`** (_UnitOfMass.\<member>_)  
-    The user's chosen feed unit symbol if their feed unit is **milliliters**  
+    `member.feedUnitType.symbol` if `member.feedUnitType` is `Unit.MILLILITERS`  
+	else `None`
   
 - **`device_class`** (_SensorDeviceClass.\<member>_)  
 	`SensorDeviceClass.VOLUME`  
@@ -538,7 +567,7 @@ Feed values should be multiplied by the device's feed conversion factor: `self.d
 	Set appropriately for the given sensor  
   
 - **`extra_state_attributes`** (_dict_)  
-	Expose conversions for cups and milliliters  
+	Expose conversions for **cups** and **milliliters**  
   
 - **`petlibro_unit`** (_APIKey.\<member>_)  
 	`APIKey.FEED_UNIT`  
@@ -546,8 +575,6 @@ Feed values should be multiplied by the device's feed conversion factor: `self.d
   
 
 ### Fountain / Drinking Sensors  
-  
-Each sensor has a fixed native unit to ensure continuous statistics tracking.  
   
 **Entity attributes**  
 - **`native_value`** (_float_ | _int_)  
@@ -558,7 +585,7 @@ Each sensor has a fixed native unit to ensure continuous statistics tracking.
     `UnitOfVolume.MILLILITERS`  
   
 - **`suggested_unit_of_measurement`** (_UnitOfVolume.\<member>_ | _Unit.\<member>.symbol_)  
-    The user's chosen water unit symbol  
+    `member.waterUnitType.symbol`  
   
 - **`device_class`** (_SensorDeviceClass.\<member>_)  
 	`SensorDeviceClass.VOLUME`  
@@ -575,8 +602,6 @@ Each sensor has a fixed native unit to ensure continuous statistics tracking.
   
   
 ### Weight Sensors  
-  
-Each sensor has a fixed native unit to ensure continuous statistics tracking.  
 <br/>
   
 **Entity attributes**  
@@ -588,7 +613,7 @@ Each sensor has a fixed native unit to ensure continuous statistics tracking.
     `UnitOfMass.KILOGRAMS`  
   
 - **`suggested_unit_of_measurement`** (_UnitOfMass.\<member>_ | _Unit.\<member>.symbol_)  
-    The user's chosen weight unit symbol  
+    `member.weightUnitType.symbol`  
   
 - **`device_class`** (_SensorDeviceClass.\<member>_)  
 	`SensorDeviceClass.WEIGHT`  
@@ -739,42 +764,40 @@ These portion sizes are difficult to represent in a number slider with human-rea
   
 For this reason, the number entity is disabled when "**cups**" are selected as the unit for pet food, and a select entity is used instead. *Unless* "Set Manual Feed amount by Portions" is enabled, then the number entity is used regardless.  
   
-Feed values should be multiplied by the device's feed conversion factor: `self.device.feed_conv_factor`  
-  
-When "**Set Manual Feed amount by Portions**" is enabled, the entity uses **Portions** instead of unit values.  
+When "**Set Manual Feed amount by Portions**" is enabled, the entity uses **portions** instead of unit values.  
 <br/>
   
 **Entity attributes**  
 - **`native_value`** (_float_ | _int_)  
-	Multiply **Portions** by the device's **Conversion Factor** and convert to the user's feed unit  
-    Or use the **Portions** value if **Set by Portions** is enabled  
+	Multiply **portions** by `device.feed_conv_factor` and convert to `member.feedUnitType`  
+    Or use the raw **portions** value if **Set by Portions** is enabled  
   
 - **`native_unit_of_measurement`** (_Unit.\<member>.symbol_)  
-	The user's feed unit symbol  
+	`member.feedUnitType.symbol`  
     Or `"portions"` if **Set by Portions** is enabled  
   
 - **`native_min_value`** (_float_ | _int_)  
-	Multiply the user's feed unit conversion factor by the device's **Conversion Factor**  
+	Multiply `member.feedUnitType.factor` by `device.feed_conv_factor`  
 	Or `1` if **Set by Portions** is enabled  
   
 - **`native_max_value`** (_float_ | _int_)  
-	The device's maximum feed portions multiplied by the device's **Conversion Factor** converted to the user's feed unit  
-	Or the device's maximum feed portions if **Set by Portions** is enabled  
+	Multiply `device.max_feed_portions` by `device.feed_conv_factor` and convert to `member.feedUnitType`  
+	Or `device.max_feed_portions` if **Set by Portions** is enabled  
   
 - **`native_step`** (_float_ | _int_)  
-	Multiply the user's feed unit conversion factor by the device's **Conversion Factor**  
+	Multiply `member.feedUnitType.factor` by `device.feed_conv_factor`  
 	Or `1` if **Set by Portions** is enabled  
   
 - **`available`** (_bool_)  
-	`False` if the user's feed unit is **cups** and **Set by Portions** is disabled  
+	`False` if `member.feedUnitType` is `Unit.CUPS` and **Set by Portions** is disabled  
 	else `True` 
   
 - **`entity_registry_visible_default`** (_bool_)  
-	`False` if the user's feed unit is **cups** and **Set by Portions** is disabled  
+	`False` if `member.feedUnitType` is `Unit.CUPS` and **Set by Portions** is disabled  
 	else `True` 
   
 - **`entity_registry_enabled_default`** (_bool_)  
-	`False` if the user's feed unit is **cups** and **Set by Portions** is disabled  
+	`False` if `member.feedUnitType` is `Unit.CUPS` and **Set by Portions** is disabled  
 	else `True` 
   
 - **`petlibro_unit`** (_APIKey.\<member>_)  
@@ -783,7 +806,7 @@ When "**Set Manual Feed amount by Portions**" is enabled, the entity uses **Port
   
 **Entity methods**  
 - **`async_set_native_value`** (_float_ | _int_ -> _int_)  
-	Divide the value by the device's **Conversion Factor** and convert to **Portions**  
+	Divide the input value by `device.feed_conv_factor` and convert to **portions**  
 <br/>
   
 ### Number examples  
@@ -918,27 +941,36 @@ DEVICE_NUMBER_MAP = {
   
 ### Manual Feeding Select (cups)  
   
+Fractions for cup-based select entities are generated dynamically based on:  
+- DEFAULT_PORTIONS_IN_CUP  
+- device.feed_conv_factor  
+- device.max_feed_portions  
+  
+This produces labels such as:  
+¹/₁₂, ¹/₂₄, 2 ³/₁₂, etc.  
+<br/>
+  
 **Entity attributes**  
 - **`options`** (_list_)  
     List of available portion sizes in **cups**, ascending  
   
 - **`current_option`** (_str_)  
-	Get the current option by mapping the **Portions** value to the **`options`** index -1  
+	Get the current option by mapping the **portions** value to the **`options`** index -1  
   
 - **`unit_of_measurement`** (_float_ | _int_)  
 	`Unit.CUPS.symbol`  
   
 - **`available`** (_bool_)  
-	`True` if the user's feed unit is **cups** and **Set by Portions** is disabled  
+	`True` if `member.feedUnitType` is `Unit.CUPS` and **Set by Portions** is disabled  
 	else `False`  
   
 - **`entity_registry_visible_default`** (_bool_)  
-	`True` if the user's feed unit is **cups** and **Set by Portions** is disabled  
-	else `False`  
+	`True` if `member.feedUnitType` is `Unit.CUPS` and **Set by Portions** is disabled  
+	else `False` 
   
 - **`entity_registry_enabled_default`** (_bool_)  
-	`True` if the user's feed unit is **cups** and **Set by Portions** is disabled  
-	else `False`  
+	`True` if `member.feedUnitType` is `Unit.CUPS` and **Set by Portions** is disabled  
+	else `False` 
   
 - **`petlibro_unit`** (_APIKey.\<member>_)  
 	`APIKey.FEED_UNIT`  
@@ -946,7 +978,7 @@ DEVICE_NUMBER_MAP = {
   
 **Entity methods**  
 - **`async_select_option`** (_str_ -> _int_)  
-	Get the **Portions** value by mapping the selection to the **`options`** index +1  
+	Get the **portions** value by mapping the input selection to the **`options`** index +1  
 <br/>
   
 ### Select examples  
