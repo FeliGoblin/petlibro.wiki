@@ -764,40 +764,43 @@ These portion sizes are difficult to represent in a number slider with human-rea
   
 For this reason, the number entity is disabled when "**cups**" are selected as the unit for pet food, and a select entity is used instead. *Unless* "Set Manual Feed amount by Portions" is enabled, then the number entity is used regardless.  
   
-When "**Set Manual Feed amount by Portions**" is enabled, the entity uses **portions** instead of unit values.  
+When "Set Manual Feed amount by Portions" is enabled, the entity uses **portions** instead of unit values.  
+In this mode, the number entity bypasses `Unit.convert_feed()` entirely.  
 <br/>
   
 **Entity attributes**  
 - **`native_value`** (_float_ | _int_)  
 	Multiply **portions** by `device.feed_conv_factor` and convert to `member.feedUnitType`  
-    Or use the raw **portions** value if **Set by Portions** is enabled  
+    Or use the raw **portions** value if "Set by Portions" is enabled  
   
 - **`native_unit_of_measurement`** (_Unit.\<member>.symbol_)  
 	`member.feedUnitType.symbol`  
-    Or `"portions"` if **Set by Portions** is enabled  
+    Or `"portions"` if "Set by Portions" is enabled  
   
 - **`native_min_value`** (_float_ | _int_)  
 	Multiply `member.feedUnitType.factor` by `device.feed_conv_factor`  
-	Or `1` if **Set by Portions** is enabled  
+	(equivalent to one **portion** in the selected unit)  
+	Or `1` if "Set by Portions" is enabled  
   
 - **`native_max_value`** (_float_ | _int_)  
 	Multiply `device.max_feed_portions` by `device.feed_conv_factor` and convert to `member.feedUnitType`  
-	Or `device.max_feed_portions` if **Set by Portions** is enabled  
+	Or `device.max_feed_portions` if "Set by Portions" is enabled  
   
 - **`native_step`** (_float_ | _int_)  
 	Multiply `member.feedUnitType.factor` by `device.feed_conv_factor`  
-	Or `1` if **Set by Portions** is enabled  
+	(equivalent to one **portion** in the selected unit)  
+	Or `1` if "Set by Portions" is enabled  
   
 - **`available`** (_bool_)  
-	`False` if `member.feedUnitType` is `Unit.CUPS` and **Set by Portions** is disabled  
+	`False` if `member.feedUnitType` is `Unit.CUPS` and "Set by Portions" is disabled  
 	else `True` 
   
 - **`entity_registry_visible_default`** (_bool_)  
-	`False` if `member.feedUnitType` is `Unit.CUPS` and **Set by Portions** is disabled  
+	`False` if `member.feedUnitType` is `Unit.CUPS` and "Set by Portions" is disabled  
 	else `True` 
   
 - **`entity_registry_enabled_default`** (_bool_)  
-	`False` if `member.feedUnitType` is `Unit.CUPS` and **Set by Portions** is disabled  
+	`False` if `member.feedUnitType` is `Unit.CUPS` and "Set by Portions" is disabled  
 	else `True` 
   
 - **`petlibro_unit`** (_APIKey.\<member>_)  
@@ -961,15 +964,15 @@ This produces labels such as:
 	`Unit.CUPS.symbol`  
   
 - **`available`** (_bool_)  
-	`True` if `member.feedUnitType` is `Unit.CUPS` and **Set by Portions** is disabled  
+	`True` if `member.feedUnitType` is `Unit.CUPS` and "Set by Portions" is disabled  
 	else `False`  
   
 - **`entity_registry_visible_default`** (_bool_)  
-	`True` if `member.feedUnitType` is `Unit.CUPS` and **Set by Portions** is disabled  
+	`True` if `member.feedUnitType` is `Unit.CUPS` and "Set by Portions" is disabled  
 	else `False` 
   
 - **`entity_registry_enabled_default`** (_bool_)  
-	`True` if `member.feedUnitType` is `Unit.CUPS` and **Set by Portions** is disabled  
+	`True` if `member.feedUnitType` is `Unit.CUPS` and "Set by Portions" is disabled  
 	else `False` 
   
 - **`petlibro_unit`** (_APIKey.\<member>_)  
