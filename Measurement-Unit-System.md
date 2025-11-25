@@ -454,7 +454,7 @@ Entities must declare the correct **`petlibro_unit`**.
   
 When displaying feed values, the following transformation flow should be followed:  
   
-API (portions)  
+API (portions) value  
 &emsp;↓ multiply by `<device>.feed_conv_factor`  
 Base feed quantity  
 &emsp;↓ convert with `Unit.convert_feed()`  
