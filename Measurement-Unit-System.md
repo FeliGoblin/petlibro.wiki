@@ -32,7 +32,7 @@ Some devices use non-standard portion sizes (e.g. Air Smart Feeder). Those must 
   
 By default, feeders can dispense up to 48 portions per feed (`from .const import DEFAULT_MAX_FEED_PORTIONS`). Devices with a non-standard limit (e.g. Air Smart Feeder) must define `self.max_feed_portions` explicitly.  
   
-Example  
+**Example**  
 ```python  
 class AirSmartFeeder(Device):  
     def __init__(self, *args, **kwargs):  
@@ -159,7 +159,7 @@ Weight units are referenced in the API as `weightUnitType`.
 | **Device Class**      | `'weight'`        |  
 | **Label**             | `'kg (kilogram)'` |  
 | **Unit Object**       | `Unit.KILOGRAMS`  |  
-  
+<br/>
 
 **Pounds**  
 | Attribute             | Value          |  
@@ -442,7 +442,7 @@ When a user changes a Petlibro measurement unit in the config/options flow:
     - `weightUnitType`  
 2. All entities that declare a relevant `petlibro_unit` are reloaded.  
 3. Those entities:  
-    - keep their **native_unit_of_measurement** in a consistent base unit (e.g. grams, milliliters, kilograms)  
+    - keep their `native_unit_of_measurement` in a consistent base unit (e.g. grams, milliliters, kilograms)  
     - update `suggested_unit_of_measurement` and state/value conversions to match the user’s preference  
     - remain compatible with Home Assistant statistics  
   
@@ -945,9 +945,9 @@ DEVICE_NUMBER_MAP = {
 ### Manual Feeding Select (cups)  
   
 Fractions for cup-based select entities are generated dynamically based on:  
-- DEFAULT_PORTIONS_IN_CUP  
-- device.feed_conv_factor  
-- device.max_feed_portions  
+- `DEFAULT_PORTIONS_IN_CUP`  
+- `device.feed_conv_factor`  
+- `device.max_feed_portions`  
   
 This produces labels such as:  
 ¹/₁₂ , ¹/₂₄ , 2 ³/₁₂ , etc.  
