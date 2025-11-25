@@ -14,14 +14,12 @@ These are used across three contexts:
 - **Fountain/drinking units** – water volume (mL / fluid ounces)  
 - **Weight units** – pet weight (kg / lb)    
 <br/>
-<br/>
   
 ## Mass/Weight Terminology  
   
 Home Assistant uses `UnitOfMass` (grams, ounces, pounds, etc) for *mass* units, but assigns these units to the `SensorDeviceClass.WEIGHT` / `NumberDeviceClass.WEIGHT` device classes.  
   
 This is just a quirk in Home Assistant’s naming: the "weight" device class was named for the more colloquial use of the word representing _mass_, not force, and may be used interchangeably within this documentation.  
-<br/>
 <br/>
 
 ## Feeder / Feeding Units  
@@ -97,7 +95,6 @@ Feed units are referenced in the API as `feedUnitType`.
 | **Label**             | `'mL (milliliter)'` |  
 | **Unit Object**       | `Unit.MILLILITERS`  |  
 <br/>
-<br/>
   
 
 ## Fountain / Drinking Units  
@@ -136,7 +133,6 @@ Water units are referenced in the API as `waterUnitType`.
 | **Label**             | `'mL (milliliter)'`      |  
 | **Unit Object**       | `Unit.WATER_MILLILITERS` |  
 <br/>
-<br/>
   
 
 ## Weight Units  
@@ -174,7 +170,6 @@ Weight units are referenced in the API as `weightUnitType`.
 | **Device Class**      | `'weight'`     |  
 | **Label**             | `'lb (pound)'` |  
 | **Unit Object**       | `Unit.POUNDS`  |  
-<br/>
 <br/>
 <br/>
   
@@ -217,7 +212,6 @@ Unit.round(value, unit)
 Unit.convert_feed(value, from_unit, to_unit, rounded=False)  
 ```  
 <br/>
-<br/>
   
 
 ## `Unit.<member>`  
@@ -238,7 +232,6 @@ Unit.convert_feed(value, from_unit, to_unit, rounded=False)
 >>> Unit.WATER_MILLILITERS  
 4  
 ```  
-<br/>
 <br/>
   
 
@@ -270,7 +263,6 @@ $${\color{red}\text{This is } \textbf{not} \text{ guaranteed to be the same as t
 - To avoid enum aliasing, `Unit.WATER_*` members use distinct _internal_ values.  
 - $${\color{red}\textbf{Do not} \text{ rely on}}$$ `.value` $${\color{red}\text{for API IDs; use}}$$ `Unit.<member>` $${\color{red}\text{instead.}}$$  
 <br/>
-<br/>
   
 
 ## `Unit.<member>.lower` (property)  
@@ -291,7 +283,6 @@ Lowercase name of the `Unit` member.
 >>> Unit.WATER_MILLILITERS.lower.removeprefix("water_")  
 'milliliters'  
 ```  
-<br/>
 <br/>
   
 
@@ -314,7 +305,6 @@ Conversion factor of the `Unit` member.
 0.0833333333333333  
 ```  
 <br/>
-<br/>
   
   
 ## `Unit.<member>.symbol` (property)  
@@ -335,7 +325,6 @@ Display symbol of the `Unit` member.
 >>> Unit.CUPS.symbol  
 'cups'  
 ```  
-<br/>
 <br/>
   
   
@@ -360,7 +349,6 @@ Device class for the `Unit` member.
   
 **Notes**  
 - Cups are not supported as native units in Home Assistant, therefore `Unit.CUPS.device_class` is an empty string.  
-<br/>
 <br/>
   
   
@@ -394,7 +382,6 @@ Round a measurement value to the appropriate number of decimals for the given un
 - `Unit.CUPS` → 3 decimals.  
 - `Unit.OUNCES`, `Unit.POUNDS`, `Unit.KILOGRAMS`, `Unit.WATER_OUNCES` → 2 decimals.  
 - All others → whole number  
-<br/>
 <br/>
   
   
@@ -443,7 +430,6 @@ from homeassistant.util.unit_conversion import VolumeConverter, MassConverter
 ```  
 <br/>
 <br/>
-<br/>
   
   
 # Entity Unit Handling  
@@ -461,7 +447,6 @@ When a user changes a Petlibro measurement unit in the config/options flow:
     - remain compatible with Home Assistant statistics  
   
 Entities must declare the **correct `petlibro_unit`**.  
-<br/>
 <br/>
   
   
@@ -494,7 +479,6 @@ You can also use the string literals directly, but prefer the enum:
 ```python  
 petlibro_unit="feedUnitType"  # equivalent, but less ideal  
 ```  
-<br/>
 <br/>
   
   
@@ -773,7 +757,6 @@ PET_SENSOR_MAP = {
 ```  
 *(Pets are not yet implemented, this is just an example and is likely to change)*  
 <br/>
-<br/>
   
   
 ## Number Entities  
@@ -925,7 +908,6 @@ DEVICE_NUMBER_MAP = {
 		)  
 	]  
 ```  
-<br/>
 <br/>
   
   
