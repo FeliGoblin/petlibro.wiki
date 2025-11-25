@@ -494,11 +494,13 @@ Because Petlibro feeders can represent feed quantities using either volume units
   
 Each one has a fixed native unit to ensure continuous statistics tracking.  
 Note that changing units later does **not** retro-convert historical values, this is a limitation within Home Assistant.  
+  
+Feed values should be multiplied by the device's feed conversion factor: `self.device.feed_conv_factor`  
 <br/>
   
 **(Weight) entity attributes**  
 - **`native_value`** (_float_ or _int_)  
-    Convert **Portions** to `Unit.GRAMS`  
+	Multiply **Portions** by the device's **Conversion Factor** and convert to `Unit.GRAMS`  
   
 - **`native_unit_of_measurement`** (_UnitOfMass.\<member>_)  
     `UnitOfMass.GRAMS`  
@@ -521,7 +523,7 @@ Note that changing units later does **not** retro-convert historical values, thi
   
 **(Volume) entity attributes**  
 - **`native_value`** (_float_ or _int_)  
-    Convert **Portions** to `Unit.MILLILITERS`  
+    Multiply **Portions** by the device's **Conversion Factor** and convert to `Unit.MILLILITERS`  
   
 - **`native_unit_of_measurement`** (_UnitOfMass.\<member>_)  
     `UnitOfVolume.MILLILITERS`  
@@ -687,10 +689,10 @@ DEVICE_SENSOR_MAP = {
 			translation_key="next_feed_quantity_weight",  
 			name="Next Feed Quantity (Weight)",  
 			icon="mdi:calendar-arrow-right",  
-			native_unit_of_measurement=UnitOfMass.GRAMS,  
-			device_class=SensorDeviceClass.WEIGHT,  
-			state_class=SensorStateClass.TOTAL,  
-			petlibro_unit=APIKey.FEED_UNIT  
+			native_unit_of_measurement=UnitOfMass.GRAMS, # Fixed native unit  
+			device_class=SensorDeviceClass.WEIGHT, # Fixed weight class  
+			state_class=SensorStateClass.TOTAL, # Set appropriately  
+			petlibro_unit=APIKey.FEED_UNIT # Set appropriately  
 		)  
 	],  
     DockstreamSmartFountain: [  
@@ -699,10 +701,10 @@ DEVICE_SENSOR_MAP = {
 			translation_key="remaining_water",  
 			name="Remaining Water",  
 			icon="mdi:water",  
-			native_unit_of_measurement=UnitOfVolume.MILLILITERS,  
-			state_class=SensorStateClass.TOTAL,  
-			device_class=SensorDeviceClass.VOLUME,  
-			petlibro_unit=APIKey.WATER_UNIT  
+			native_unit_of_measurement=UnitOfVolume.MILLILITERS, # Fixed native unit  
+			device_class=SensorDeviceClass.VOLUME, # Fixed volume class  
+			state_class=SensorStateClass.TOTAL, # Set appropriately  
+			petlibro_unit=APIKey.WATER_UNIT # Set appropriately  
 		)  
 	],  
     ExamplePet: [  
@@ -711,10 +713,10 @@ DEVICE_SENSOR_MAP = {
 			translation_key="pet_weight",  
 			name="Weight",  
 			icon="mdi:scales",  
-			native_unit_of_measurement=UnitOfMass.KILOGRAMS,  
-			state_class=SensorStateClass.TOTAL,  
-			device_class=SensorDeviceClass.WEIGHT,  
-			petlibro_unit=APIKey.WEIGHT_UNIT  
+			native_unit_of_measurement=UnitOfMass.KILOGRAMS, # Fixed native unit  
+			device_class=SensorDeviceClass.WEIGHT, # Fixed weight class  
+			state_class=SensorStateClass.TOTAL, # Set appropriately  
+			petlibro_unit=APIKey.WEIGHT_UNIT # Set appropriately  
 		)  
 	]  
 }  
@@ -736,11 +738,13 @@ These portion sizes are difficult to represent in a number slider with human-rea
 ```  
   
 For this reason, the number entity is disabled when "**cups**" are selected as the unit for pet food, and a select entity is used instead. *Unless* "Set Manual Feed amount by Portions" is enabled, then the number entity is used regardless.  
+  
+Feed values should be multiplied by the device's feed conversion factor: `self.device.feed_conv_factor`  
 <br/>
   
 **Entity attributes**  
 - **`native_value`** (_float_ | _int_)  
-    Convert **Portions** to the user's feed unit  
+	Multiply **Portions** by the device's **Conversion Factor** and convert to the user's feed unit  
     Or use the **Portions** value if **Set by Portions** is enabled  
   
 - **`native_unit_of_measurement`** (_Unit.\<member>.symbol_)  
@@ -748,15 +752,15 @@ For this reason, the number entity is disabled when "**cups**" are selected as t
     Or `"portions"` if **Set by Portions** is enabled  
   
 - **`native_min_value`** (_float_ | _int_)  
-	The user's feed unit conversion factor  
+	Multiply the user's feed unit conversion factor by the device's **Conversion Factor**  
 	Or `1` if **Set by Portions** is enabled  
   
 - **`native_max_value`** (_float_ | _int_)  
-	The device's maximum feed portions converted to the user's feed unit  
+	The device's maximum feed portions multiplied by the device's **Conversion Factor** converted to the user's feed unit  
 	Or the device's maximum feed portions if **Set by Portions** is enabled  
   
 - **`native_step`** (_float_ | _int_)  
-	The user's feed unit conversion factor  
+	Multiply the user's feed unit conversion factor by the device's **Conversion Factor**  
 	Or `1` if **Set by Portions** is enabled  
   
 - **`available`** (_bool_)  
@@ -777,7 +781,7 @@ For this reason, the number entity is disabled when "**cups**" are selected as t
   
 **Entity methods**  
 - **`async_set_native_value`** (_float_ | _int_ -> _int_)  
-	Convert the value to a raw API integer  
+	Divide the value by the device's **Conversion Factor** and convert to **Portions**  
 <br/>
   
 ### Number examples  
@@ -790,79 +794,97 @@ from .const import Unit, APIKey
 class PetLibroNumberEntity(PetLibroEntity, NumberEntity):  
 	@property  
 	def native_value(self):  
-		return (  
-			Unit.convert_feed(  
-				self.device.manual_feed_quantity * self.device.feed_conv_factor,  
-				None,  
-				self.member.feedUnitType,  
-				True  
-			)  
-			if not self.portions_enabled  
-			else self.device.manual_feed_quantity  
-		)  
+		match self.key:
+        	case "manual_feed_quantity":
+				return (  
+					Unit.convert_feed(  
+						self.device.manual_feed_quantity * self.device.feed_conv_factor,  
+						None,  
+						self.member.feedUnitType,  
+						True  
+					)  
+					if not self.portions_enabled  
+					else self.device.manual_feed_quantity  
+				)  
   
     @property  
     def native_unit_of_measurement(self):  
-		return (  
-			self.member.feedUnitType.symbol  
-			if not self.portions_enabled  
-			else "portions"  
-		)  
+		match self.key:
+        	case "manual_feed_quantity":
+				return (  
+					self.member.feedUnitType.symbol  
+					if not self.portions_enabled  
+					else "portions"  
+				)  
   
 	@property  
 	def native_min_value(self):  
-		return (  
-			self.member.feedUnitType.factor * self.device.feed_conv_factor  
-			if not self.portions_enabled  
-			else 1  
-		)  
+		match self.key:
+        	case "manual_feed_quantity":
+				return (  
+					self.member.feedUnitType.factor * self.device.feed_conv_factor  
+					if not self.portions_enabled  
+					else 1  
+				)  
   
 	@property  
 	def native_max_value(self):  
-		return (  
-			Unit.round(  
-				value=(  
-					( self.member.feedUnitType.factor  
-					* self.device.feed_conv_factor )  
-					* self.device.max_feed_portions  
-				),  
-				unit=self.member.feedUnitType  
-			)  
-			if not self.portions_enabled  
-			else self.device.max_feed_portions  
-		)  
+		match self.key:
+        	case "manual_feed_quantity":
+				return (  
+					Unit.round(  
+						value=(  
+							( self.member.feedUnitType.factor  
+							* self.device.feed_conv_factor )  
+							* self.device.max_feed_portions  
+						),  
+						unit=self.member.feedUnitType  
+					)  
+					if not self.portions_enabled  
+					else self.device.max_feed_portions  
+				)  
   
 	@property  
 	def native_step(self):  
-		return (  
-			self.member.feedUnitType.factor * self.device.feed_conv_factor  
-			if not self.portions_enabled  
-			else 1  
-		)  
+		match self.key:
+        	case "manual_feed_quantity":
+				return (  
+					self.member.feedUnitType.factor * self.device.feed_conv_factor  
+					if not self.portions_enabled  
+					else 1  
+				)  
   
 	@property  
 	def available(self):  
-		return self.enable_for_manual_feed  
+		match self.key:
+        	case "manual_feed_quantity":
+				return self.enable_for_manual_feed  
 	@property  
 	def entity_registry_visible_default(self):  
-		return self.enable_for_manual_feed  
+		match self.key:
+        	case "manual_feed_quantity":
+				return self.enable_for_manual_feed  
 	@property  
 	def entity_registry_enabled_default(self):  
-		return self.enable_for_manual_feed  
+		match self.key:
+        	case "manual_feed_quantity":
+				return self.enable_for_manual_feed  
   
 	async def async_set_native_value(self, value):  
-		await (  
-			self.device.set_manual_feed_quantity(  
-				round(Unit.convert_feed(  
-					value / self.device.feed_conv_factor,  
-					from_unit=self.member.feedUnitType,  
-					to_unit=None # portions  
-				))  
-				if not self.portions_enabled  
-				else round(value)  
-			)  
-		)  
-		self.async_write_ha_state()  
+		match self.key:
+        	case "manual_feed_quantity":
+				await (  
+					self.device.set_manual_feed_quantity(  
+						round(Unit.convert_feed(  
+							value / self.device.feed_conv_factor,  
+							from_unit=self.member.feedUnitType,  
+							to_unit=None # portions  
+						))  
+						if not self.portions_enabled  
+						else round(value)  
+					)  
+				)  
+				self.async_write_ha_state()  
   
 DEVICE_NUMBER_MAP = {  
 	GranarySmartFeeder: [  
@@ -872,7 +894,17 @@ DEVICE_NUMBER_MAP = {
 			name="Manual Feed Quantity",  
 			icon="mdi:scale",  
 			mode=NumberMode.SLIDER,  
-			petlibro_unit=APIKey.FEED_UNIT  
+			petlibro_unit=APIKey.FEED_UNIT # Set appropriately  
+		)  
+	],  
+	AirSmartFeeder: [  
+		PetLibroNumberEntityDescription[AirSmartFeeder](  
+			key="manual_feed_quantity",  
+			translation_key="manual_feed_quantity",  
+			name="Manual Feed Quantity",  
+			icon="mdi:scale",  
+			mode=NumberMode.SLIDER,  
+			petlibro_unit=APIKey.FEED_UNIT # Set appropriately  
 		)  
 	]  
 }  
@@ -923,40 +955,52 @@ from .const import Unit, APIKey, DEFAULT_PORTIONS_IN_CUP
 class PetLibroSelectEntity(PetLibroEntity, SelectEntity):  
 	@property  
 	def options(self):  
-		denominator = round(DEFAULT_PORTIONS_IN_CUP / self.device.feed_conv_factor)  
-		max_portions = self.device.max_feed_portions  
-		numerator_trans = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")  
-		denominator_trans = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")  
-		options = []  
-		for portion in range(1, max_portions + 1):  
-			whole, remainder = divmod(portion, denominator)  
-			if remainder == 0:  
-				label = f"{whole}"  
-			else:  
-				num = str(remainder).translate(numerator_trans)  
-				den = str(denominator).translate(denominator_trans)  
-				label = f"{num}/{den}" if whole == 0 else f"{whole} {num}/{den}"  
-			options.append(label)  
-		return options  
+		match self.key:
+        	case "manual_feed_quantity_cups":
+				denominator = round(DEFAULT_PORTIONS_IN_CUP / self.device.feed_conv_factor)  
+				max_portions = self.device.max_feed_portions  
+				numerator_trans = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")  
+				denominator_trans = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")  
+				options = []  
+				for portion in range(1, max_portions + 1):  
+					whole, remainder = divmod(portion, denominator)  
+					if remainder == 0:  
+						label = f"{whole}"  
+					else:  
+						num = str(remainder).translate(numerator_trans)  
+						den = str(denominator).translate(denominator_trans)  
+						label = f"{num}/{den}" if whole == 0 else f"{whole} {num}/{den}"  
+					options.append(label)  
+				return options  
   
 	@property  
 	def current_option(self):  
-		return self.options[self.device.manual_feed_quantity - 1]  
+		match self.key:
+        	case "manual_feed_quantity_cups":
+				return self.options[self.device.manual_feed_quantity - 1]  
   
 	@property  
 	def available(self):  
-		return self.enable_for_manual_feed  
+		match self.key:
+        	case "manual_feed_quantity_cups":
+				return self.enable_for_manual_feed  
 	@property  
 	def entity_registry_visible_default(self):  
-		return self.enable_for_manual_feed  
+		match self.key:
+        	case "manual_feed_quantity_cups":
+				return self.enable_for_manual_feed  
 	@property  
 	def entity_registry_enabled_default(self):  
-		return self.enable_for_manual_feed  
+		match self.key:
+        	case "manual_feed_quantity_cups":
+				return self.enable_for_manual_feed  
   
 	async def async_select_option(self, selection):  
-		await self.device.set_manual_feed_quantity(  
-			self.options.index(selection) + 1  
-		)  
+		match self.key:
+        	case "manual_feed_quantity_cups":
+				await self.device.set_manual_feed_quantity(  
+					self.options.index(selection) + 1  
+				)  
 		self.async_write_ha_state()  
   
 DEVICE_SELECT_MAP = {  
@@ -967,7 +1011,17 @@ DEVICE_SELECT_MAP = {
 			icon="mdi:scale",  
 			unit_of_measurement=Unit.CUPS.symbol,  
 			name="Manual Feed Quantity",  
-			petlibro_unit=APIKey.FEED_UNIT  
+			petlibro_unit=APIKey.FEED_UNIT # Set appropriately  
+		)  
+	],  
+	AirSmartFeeder: [  
+		PetLibroSelectEntityDescription[AirSmartFeeder](  
+			key="manual_feed_quantity_cups",  
+			translation_key="manual_feed_quantity_cups",  
+			icon="mdi:scale",  
+			unit_of_measurement=Unit.CUPS.symbol,  
+			name="Manual Feed Quantity",  
+			petlibro_unit=APIKey.FEED_UNIT # Set appropriately  
 		)  
 	]  
 }  
